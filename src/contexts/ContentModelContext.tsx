@@ -3,6 +3,7 @@ import { useAppContext } from "./AppContext";
 import { AppError, createAppError, isKontentError, isAppError } from "../utils/errors";
 import { ResolvedType, ContentType, Snippet, Taxonomy } from "../utils/types/mapi";
 import { makeMapiRequest, mergeTypesWithSnippets } from "../utils/mapi";
+import { CustomAppConfig } from "../utils/types/customApp";
 
 type ContentModelData = {
   contentTypes: ContentType[];
@@ -52,10 +53,13 @@ export const ContentModelProvider: React.FC<{ children: ReactNode }> = ({ childr
         setLoading(true);
         setError(null);
 
+        const appConfig = customApp.config as CustomAppConfig | undefined;
+        const apiKey = appConfig?.mapiKey;
+
         const [typesResult, snippetsResult, taxonomiesResult] = await Promise.all([
-          makeMapiRequest<ContentType[]>(customApp.context.environmentId, "listContentTypes"),
-          makeMapiRequest<Snippet[]>(customApp.context.environmentId, "listContentTypeSnippets"),
-          makeMapiRequest<Taxonomy[]>(customApp.context.environmentId, "listTaxonomies"),
+          makeMapiRequest<ContentType[]>(customApp.context.environmentId, "listContentTypes", apiKey),
+          makeMapiRequest<Snippet[]>(customApp.context.environmentId, "listContentTypeSnippets", apiKey),
+          makeMapiRequest<Taxonomy[]>(customApp.context.environmentId, "listTaxonomies", apiKey),
         ]);
 
         const error = typesResult.error || snippetsResult.error || taxonomiesResult.error;

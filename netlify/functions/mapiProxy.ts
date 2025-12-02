@@ -10,6 +10,7 @@ type ActionMap = {
 type RequestPayload = {
   environmentId: string;
   action: Action;
+  apiKey?: string;
 };
 
 const createResponse = (statusCode: number, data: object) => ({
@@ -23,15 +24,15 @@ export const handler: Handler = async (event: HandlerEvent) => {
     return createResponse(405, { message: `Method Not Allowed: ${event.httpMethod}`, errorCode: 405 });
   }
 
-  const { environmentId, action }: RequestPayload = JSON.parse(event.body || "{}");
+  const { environmentId, action, apiKey: payloadApiKey }: RequestPayload = JSON.parse(event.body || "{}");
 
   if (!environmentId || !action) {
     return createResponse(400, { message: "Missing environmentId or action", errorCode: 400 });
   }
 
-  const apiKey = process.env.MAPI_KEY;
+  const apiKey = payloadApiKey || process.env.MAPI_KEY;
   if (!apiKey) {
-    console.error("API key is missing from environment variables.");
+    console.error("API key is missing from both payload and environment variables.");
     return createResponse(500, { message: "Missing MAPI key", errorCode: 500 });
   }
 

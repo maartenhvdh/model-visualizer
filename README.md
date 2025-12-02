@@ -45,10 +45,25 @@ Clicking on the below button will guide you through the deployment process and a
 ## Configuration
 
 ### Embedding the custom app
-After deployment, set up the following environment variable in your Netlify project settings:
+After deployment, you have two options to configure the Management API key:
+
+#### Option 1: Environment Variable (Recommended for shared deployments)
+Set up the following environment variable in your Netlify project settings:
    - `MAPI_KEY`: Your Kontent.ai Management API key with `Manage content model` permission
 
-Afterwards, create a new custom app in Kontent.ai under **Environment settings → Custom Apps** and pass the URL of your deployed application to **Hosted code URL (HTTPS)** field.
+#### Option 2: Custom App Configuration (Per-environment)
+You can configure the API key directly in the custom app configuration when creating the custom app in Kontent.ai. This allows different Kontent.ai environments to use the same deployed application with their own API keys.
+
+When creating the custom app in **Environment settings → Custom Apps**, add the following JSON to the **Parameters {JSON}** field:
+```json
+{
+  "mapiKey": "your_management_api_key_here"
+}
+```
+
+The app will prioritize the API key from the custom app configuration over the environment variable. If neither is provided, the app will return an error.
+
+After configuring the API key, create a new custom app in Kontent.ai under **Environment settings → Custom Apps** and pass the URL of your deployed application to **Hosted code URL (HTTPS)** field.
 
 ### Layout Configuration
 The visualization layout can be customized by modifying the `layoutConfig` object. The following options are available:

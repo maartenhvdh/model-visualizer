@@ -33,6 +33,7 @@ export const elementTypeMap: ReadonlyMap<ElementType, string> = new Map(
 export const makeMapiRequest = async <T>(
   environmentId: string,
   action: Action,
+  apiKey?: string,
 ): Promise<ApiResponse<T>> => {
   try {
     const response = await fetch("/.netlify/functions/mapiProxy", {
@@ -41,6 +42,7 @@ export const makeMapiRequest = async <T>(
       body: JSON.stringify({
         environmentId,
         action,
+        ...(apiKey && { apiKey }),
       }),
     });
 
